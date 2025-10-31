@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="inventory-header">
+    <h2>Inventory Management</h2>
+    <div class="header-actions">
+        <a href="{% url 'product_create' %}" class="btn btn-primary">Add Product</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Dashboard</a>
+        <a href="{% url 'export_csv' %}" class="btn btn-success">Export CSV</a>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="search-section">
+    <form method='GET' class="search-form">
+        <input type="text" name="search" placeholder="Search products..." value="{{ request.GET.search }}">
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="electronics" {% if request.GET.category == 'electronics' %}selected{% endif %}>Electronics</option>
+            <option value="clothing" {% if request.GET.category == 'clothing' %}selected{% endif %}>Clothing</option>
+            <option value="food" {% if request.GET.category == 'food' %}selected{% endif %}>Food & Beverages</option>
+            <option value="books" {% if request.GET.category == 'books' %}selected{% endif %}>Books</option>
+            <option value="other" {% if request.GET.category == 'other' %}selected{% endif %}>Other</option>
+        </select>
+        <label>
+            <input type="checkbox" name="low_stock" {% if request.GET.low_stock %}checked{% endif %}> Low Stock Only
+        </label>
+        <button type="submit" class="btn">Search</button>
+        <a href="{% url 'product_list' %}" class="btn btn-outline">Clear</a>
+    </form>
+</div>
+
+<!-- Stats Summary -->
+<div class="summary-stats">
+    <span>Total: {{ total_products }} products</span>
+    {% if low_stock_count > 0 %}
+    <span class="warning">Low Stock: {{ low_stock_count }}</span>
+    {% endif %}
+    {% if out_of_stock_count > 0 %}
+    <span class="danger">Out of Stock: {{ out_of_stock_count }}</span>
+    {% endif %}
+</div>
+
+<!-- Products Table -->
+<form method="POST" action="{% url 'bulk_delete' %}" id="bulk-form">
+    {% csrf_token %}
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th><input type="checkbox" id="select-all"></th>
+                <th>Product ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Stock Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in page_obj %}
+            <tr class="{% if product.is_out_of_stock %}out-of-stock{% elif product.is_low_stock %}low-stock{% endif %}">
+                <td><input type="checkbox" name="selected_products" value="{{ product.id }}"></td>
+                <td>{{ product.sku }}</td>
+                <td class="name">{{ product.name }}</td>
+                <td>{{ product.get_category_display }}</td>
+                <td>
+                    <span class="quantity {% if product.is_out_of_stock %}out-of-stock{% elif product.is_low_stock %}low-stock{% endif %}">
+                        {{ product.quantity }}
+                    </span>
+                </td>
+                <td>₹{{ product.price }}</td>
+                <td>
+                    {% if product.is_out_of_stock %}
+                    <span class="status-badge out-of-stock">Out of Stock</span>
+                    {% elif product.is_low_stock %}
+                    <span class="status-badge low-stock">Low Stock</span>
+                    {% else %}
+                    <span class="status-badge in-stock">In Stock</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="{% url 'product_detail' product.pk %}" class="btn-sm btn-info">View</a>
+                    <a href="{% url 'product_update' product.pk %}" class="btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'product_delete' product.pk %}" class="btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="no-data">No products found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Bulk Actions -->
+    <div class="bulk-actions">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete Selected</button>
+    </div>
+</form>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">&laquo; First</a>
+    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">Previous</a>
+    {% endif %}
+    
+    <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">Next</a>
+    <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">Last &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Messages -->
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Select all checkbox
+document.getElementById('select-all').addEventListener('click', function() {
+    const checkboxes = document.querySelectorAll('input[name="selected_products"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        {% load static %}
+    
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
+        <title>Inventory Management System</title>
+        <link ref="stylesheet" href="{% static "style.css" %}">
+    </head>
+    <body>
+        <div class="container">
+            {% block content%}{% endblock%}
+        </div>
+    </body>
+</html>

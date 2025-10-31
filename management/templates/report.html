@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="report-header">
+    <h2>Inventory Analytics Report</h2>
+    <a href="{% url 'export_csv' %}" class="btn btn-success">Export Report</a>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Products</h3>
+        <p class="stat-number">{{ total_products }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Quantity</h3>
+        <p class="stat-number">{{ total_quantity }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Value</h3>
+        <p class="stat-number">₹{{ total_value }}</p>
+    </div>
+    <div class="stat-card warning">
+        <h3>Low Stock Items</h3>
+        <p class="stat-number">{{ low_stock_count }}</p>
+    </div>
+    <div class="stat-card danger">
+        <h3>Out of Stock</h3>
+        <p class="stat-number">{{ out_of_stock_count }}</p>
+    </div>
+</div>
+
+<!-- Category Analysis -->
+<div class="report-section">
+    <h3>Category-wise Analysis</h3>
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Product Count</th>
+                <th>Total Quantity</th>
+                <th>Average Price</th>
+                <th>Total Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in category_stats %}
+            <tr>
+                <td>{{ stat.category|title }}</td>
+                <td>{{ stat.count }}</td>
+                <td>{{ stat.total_quantity }}</td>
+                <td>₹{{ stat.avg_price|floatformat:2 }}</td>
+                <td>₹{{ stat.total_value|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Top Products -->
+<div class="report-section">
+    <h3>Top 10 Products by Value</h3>
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in top_products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.get_category_display }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>₹{{ product.price }}</td>
+                <td><strong>₹{{ product.total_value|floatformat:2 }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="action-buttons">
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
+    <a href="{% url 'product_list' %}" class="btn btn-secondary">Back to Inventory</a>
+</div>
+{% endblock %}

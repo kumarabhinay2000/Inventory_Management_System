@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="product-detail">
+    <div class="detail-header">
+        <h2>{{ product.name }}</h2>
+        <div class="header-actions">
+            <a href="{% url 'product_update' product.pk %}" class="btn btn-warning">Edit</a>
+            <a href="{% url 'product_delete' product.pk %}" class="btn btn-danger">Delete</a>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-card">
+            <h3>Basic Information</h3>
+            <div class="detail-item">
+                <strong>SKU:</strong> {{ product.sku }}
+            </div>
+            <div class="detail-item">
+                <strong>Name:</strong> {{ product.name }}
+            </div>
+            <div class="detail-item">
+                <strong>Category:</strong> {{ product.get_category_display }}
+            </div>
+            <div class="detail-item">
+                <strong>Description:</strong> 
+                <p>{{ product.description|default:"No description" }}</p>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <h3>Inventory Details</h3>
+            <div class="detail-item">
+                <strong>Quantity:</strong> 
+                <span class="{% if product.is_out_of_stock %}out-of-stock{% elif product.is_low_stock %}low-stock{% endif %}">
+                    {{ product.quantity }}
+                </span>
+            </div>
+            <div class="detail-item">
+                <strong>Reorder Level:</strong> {{ product.reorder_level }}
+            </div>
+            <div class="detail-item">
+                <strong>Stock Status:</strong>
+                {% if product.is_out_of_stock %}
+                <span class="status-badge out-of-stock">Out of Stock</span>
+                {% elif product.is_low_stock %}
+                <span class="status-badge low-stock">Low Stock</span>
+                {% else %}
+                <span class="status-badge in-stock">In Stock</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <h3>Pricing Information</h3>
+            <div class="detail-item">
+                <strong>Price:</strong> ₹{{ product.price }}
+            </div>
+            <div class="detail-item">
+                <strong>Cost Price:</strong> ₹{{ product.cost_price }}
+            </div>
+            <div class="detail-item">
+                <strong>Profit Margin:</strong> {{ product.profit_margin|floatformat:2 }}%
+            </div>
+            <div class="detail-item">
+                <strong>Total Value:</strong> ₹{{ product.total_value|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <h3>Timestamps</h3>
+            <div class="detail-item">
+                <strong>Added On:</strong> {{ product.added_on|date:"M d, Y H:i" }}
+            </div>
+            <div class="detail-item">
+                <strong>Last Updated:</strong> {{ product.updated_on|date:"M d, Y H:i" }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
